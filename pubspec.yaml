@@ -1,0 +1,44 @@
+name: campuslife
+description: CampusLife - offline-first student academic manager (Mobile Programming HW2).
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.0.0
+  drift: ^2.20.0
+  drift_flutter: ^0.2.0
+  intl: any
+  shamsi_date: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.0
+  drift_dev: ^2.20.0
+
+flutter:
+  uses-material-design: true
+  generate: false
+  assets:
+    - assets/images/
+  # Drop the licensed fonts into assets/fonts/ and uncomment:
+  # fonts:
+  #   - family: BNazanin
+  #     fonts:
+  #       - asset: assets/fonts/BNazanin.ttf
+  #       - asset: assets/fonts/BNazanin-Bold.ttf
+  #         weight: 700
+  #   - family: Inter
+  #     fonts:
+  #       - asset: assets/fonts/Inter-Regular.ttf
+  #       - asset: assets/fonts/Inter-Bold.ttf
+  #         weight: 700
