@@ -132,3 +132,8 @@ class StatusColors extends ThemeExtension<StatusColors> {
     );
   }
 }
+
+/// Shortcut for reading [StatusColors] from the current theme.
+extension StatusColorsContext on BuildContext {
+  StatusColors get statusColors => Theme.of(this).extension<StatusColors>()!;
+}
