@@ -12,5 +12,3 @@ linter:
     prefer_const_declarations: true
     prefer_final_locals: true
     avoid_print: true
-    directives_ordering: true
-    require_trailing_commas: true
