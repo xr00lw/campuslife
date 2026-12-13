@@ -1,18 +1,35 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/screen_scaffold.dart';
+import '../../../core/theme/app_spacing.dart';
+import 'widgets/deadlines_section.dart';
+import 'widgets/home_header.dart';
+import 'widgets/stats_row.dart';
+import 'widgets/today_classes_section.dart';
 
+/// Dashboard: greeting, stats, today's classes and upcoming deadlines.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-    return ScreenScaffold(
-      title: strings.navHome,
-      body: EmptyState(icon: Icons.home_outlined, message: strings.comingSoon),
+    return const Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              HomeHeader(),
+              SizedBox(height: AppSpacing.md),
+              StatsRow(),
+              SizedBox(height: AppSpacing.lg),
+              TodayClassesSection(),
+              SizedBox(height: AppSpacing.md),
+              DeadlinesSection(),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
