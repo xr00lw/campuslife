@@ -13,17 +13,59 @@ class TimetableRepository {
   /// Sessions of the semester on [dayOfWeek] (1 = Saturday ... 7 = Friday),
   /// ordered by start time.
   Stream<List<ClassSession>> watchForDay(int semesterId, int dayOfWeek) {
+    return _watch(
+      _db.courses.semesterId.equals(semesterId) &
+          _db.timetableSessions.dayOfWeek.equals(dayOfWeek),
+    );
+  }
+
+  /// Every session of the semester, ordered by day and start time.
+  Stream<List<ClassSession>> watchForSemester(int semesterId) {
+    return _watch(_db.courses.semesterId.equals(semesterId));
+  }
+
+  /// Sessions of one course, ordered by day and start time.
+  Stream<List<TimetableSession>> watchForCourse(int courseId) {
+    final sessions = _db.timetableSessions;
+    final query = _db.select(sessions)
+      ..where((s) => s.courseId.equals(courseId))
+      ..orderBy([
+        (s) => OrderingTerm.asc(s.dayOfWeek),
+        (s) => OrderingTerm.asc(s.startTime),
+      ]);
+    return query.watch();
+  }
+
+  Future<void> addSession({
+    required int courseId,
+    required int dayOfWeek,
+    required String startTime,
+    required String endTime,
+    required String classroom,
+  }) async {
+    await _db.into(_db.timetableSessions).insert(
+          TimetableSessionsCompanion.insert(
+            courseId: courseId,
+            dayOfWeek: dayOfWeek,
+            startTime: startTime,
+            endTime: endTime,
+            classroom: classroom,
+          ),
+        );
+  }
+
+  Stream<List<ClassSession>> _watch(Expression<bool> filter) {
     final sessions = _db.timetableSessions;
     final courses = _db.courses;
 
     final query = _db.select(sessions).join([
       innerJoin(courses, courses.id.equalsExp(sessions.courseId)),
     ])
-      ..where(
-        courses.semesterId.equals(semesterId) &
-            sessions.dayOfWeek.equals(dayOfWeek),
-      )
-      ..orderBy([OrderingTerm.asc(sessions.startTime)]);
+      ..where(filter)
+      ..orderBy([
+        OrderingTerm.asc(sessions.dayOfWeek),
+        OrderingTerm.asc(sessions.startTime),
+      ]);
 
     return query.watch().map(
           (rows) => [

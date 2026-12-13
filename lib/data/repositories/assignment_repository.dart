@@ -11,8 +11,17 @@ class AssignmentRepository {
 
   final AppDatabase _db;
 
-  /// All assignments of the semester with checklist progress and status.
+  /// All assignments of the semester with checklist and status.
   Stream<List<AssignmentItem>> watchBySemester(int semesterId) {
+    return _watch(_db.courses.semesterId.equals(semesterId));
+  }
+
+  /// Assignments of one course with checklist and status.
+  Stream<List<AssignmentItem>> watchByCourse(int courseId) {
+    return _watch(_db.assignments.courseId.equals(courseId));
+  }
+
+  Stream<List<AssignmentItem>> _watch(Expression<bool> filter) {
     final assignments = _db.assignments;
     final courses = _db.courses;
     final checklist = _db.checklistItems;
@@ -21,48 +30,73 @@ class AssignmentRepository {
       innerJoin(courses, courses.id.equalsExp(assignments.courseId)),
       leftOuterJoin(checklist, checklist.assignmentId.equalsExp(assignments.id)),
     ])
-      ..where(courses.semesterId.equals(semesterId));
+      ..where(filter)
+      ..orderBy([OrderingTerm.asc(assignments.originalDeadline)]);
 
     return query.watch().map((rows) {
-      final progress = <int, _Progress>{};
+      final builders = <int, _ItemBuilder>{};
       for (final row in rows) {
         final assignment = row.readTable(assignments);
-        final entry = progress.putIfAbsent(
+        final builder = builders.putIfAbsent(
           assignment.id,
-          () => _Progress(assignment, row.readTable(courses)),
+          () => _ItemBuilder(assignment, row.readTable(courses)),
         );
         final item = row.readTableOrNull(checklist);
-        if (item != null) {
-          entry.total++;
-          if (item.isDone) entry.done++;
-        }
+        if (item != null) builder.checklist.add(item);
       }
       final now = DateTime.now();
-      return [for (final entry in progress.values) entry.toItem(now)];
+      return [for (final builder in builders.values) builder.build(now)];
     });
+  }
+
+  Future<void> setChecklistItemDone(int itemId, bool isDone) {
+    return (_db.update(_db.checklistItems)..where((t) => t.id.equals(itemId)))
+        .write(ChecklistItemsCompanion(isDone: Value(isDone)));
+  }
+
+  Future<void> setCompleted(int assignmentId, bool isCompleted) {
+    return (_db.update(_db.assignments)
+          ..where((t) => t.id.equals(assignmentId)))
+        .write(AssignmentsCompanion(isCompleted: Value(isCompleted)));
+  }
+
+  /// Records an extension. The original deadline is kept untouched.
+  Future<void> extendDeadline({
+    required int assignmentId,
+    required DateTime newDeadline,
+    String? reason,
+  }) {
+    return (_db.update(_db.assignments)
+          ..where((t) => t.id.equals(assignmentId)))
+        .write(
+      AssignmentsCompanion(
+        extendedDeadline: Value(newDeadline),
+        extensionReason: Value(reason),
+      ),
+    );
   }
 }
 
-/// Accumulates checklist counts while grouping joined rows.
-class _Progress {
-  _Progress(this.assignment, this.course);
+/// Groups joined rows into one item per assignment.
+class _ItemBuilder {
+  _ItemBuilder(this.assignment, this.course);
 
   final Assignment assignment;
   final Course course;
-  int done = 0;
-  int total = 0;
+  final List<ChecklistItem> checklist = [];
 
-  AssignmentItem toItem(DateTime now) {
+  AssignmentItem build(DateTime now) {
+    final sorted = [...checklist]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return AssignmentItem(
       assignment: assignment,
       course: course,
-      doneCount: done,
-      totalCount: total,
+      checklist: sorted,
       status: computeAssignmentStatus(
         isCompleted: assignment.isCompleted,
         originalDeadline: assignment.originalDeadline,
         extendedDeadline: assignment.extendedDeadline,
-        doneChecklistItems: done,
+        doneChecklistItems: sorted.where((item) => item.isDone).length,
         now: now,
       ),
     );

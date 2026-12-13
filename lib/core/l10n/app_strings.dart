@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/enums/assignment_status.dart';
 import '../../domain/enums/exam_type.dart';
 import '../utils/persian_digits.dart';
 
@@ -74,12 +75,16 @@ class AppStrings {
     return _t('${_n(days)} روز مانده', '$days days left');
   }
 
-  String examTitle(ExamType type, String course) {
-    final label = switch (type) {
+  String examTypeLabel(ExamType type) {
+    return switch (type) {
       ExamType.midterm => _t('میان‌ترم', 'Midterm'),
       ExamType.finalExam => _t('پایان‌ترم', 'Final'),
       ExamType.quiz => _t('کوئیز', 'Quiz'),
     };
+  }
+
+  String examTitle(ExamType type, String course) {
+    final label = examTypeLabel(type);
     return _t('$label $course', '$label: $course');
   }
 
@@ -126,4 +131,105 @@ class AppStrings {
     final names = days.map(dayName).join(joiner);
     return '$names ${time(startTime)}';
   }
+
+  // Course details
+  String courseSubtitle(String code, String instructor) =>
+      '${_t('کد درس', 'Code')} $code • $instructor';
+  String get tabOverview => _t('نمای کلی', 'Overview');
+  String get tabAssignments => _t('تمرین‌ها', 'Assignments');
+  String get tabProjects => _t('پروژه‌ها', 'Projects');
+  String get tabExams => _t('آزمون‌ها', 'Exams');
+  String get instructorLabel => _t('استاد', 'Instructor');
+  String get creditsLabel => _t('تعداد واحد', 'Credits');
+  String get defaultRoomLabel => _t('کلاس پیش‌فرض', 'Default room');
+  String get weeklySessions => _t('جلسات هفتگی', 'Weekly sessions');
+  String get noSessions => _t('جلسه‌ای ثبت نشده است', 'No sessions yet');
+  String get noAssignments =>
+      _t('تمرینی برای این درس ثبت نشده است', 'No assignments for this course');
+  String get noProjects =>
+      _t('پروژه‌ای برای این درس ثبت نشده است', 'No projects for this course');
+  String get noExams =>
+      _t('آزمونی برای این درس ثبت نشده است', 'No exams for this course');
+  String get courseNotFound => _t('درس پیدا نشد', 'Course not found');
+
+  String statusLabel(AssignmentStatus status) {
+    return switch (status) {
+      AssignmentStatus.notStarted => _t('شروع نشده', 'Not started'),
+      AssignmentStatus.inProgress => _t('در دست اقدام', 'In progress'),
+      AssignmentStatus.completed => _t('تکمیل شده', 'Completed'),
+      AssignmentStatus.overdue => _t('مهلت گذشته', 'Overdue'),
+      AssignmentStatus.extended => _t('تمدید شده', 'Extended'),
+    };
+  }
+
+  String checklistTitle(int done, int total) => _t(
+        'چک‌لیست سوالات (${_n(done)} از ${_n(total)}):',
+        'Checklist ($done of $total):',
+      );
+  String originalDeadline(String date) =>
+      _t('مهلت رسمی: $date', 'Original deadline: $date');
+  String newDeadline(String date, int daysLeft) => _t(
+        'مهلت جدید: $date • ${_daysLeft(daysLeft)}',
+        'New deadline: $date • ${_daysLeft(daysLeft)}',
+      );
+  String get extendDeadline => _t('تمدید مهلت', 'Extend deadline');
+  String get markSubmitted => _t('ثبت تحویل', 'Mark submitted');
+  String get undoSubmission => _t('لغو تحویل', 'Undo submission');
+
+  // Extend deadline sheet
+  String get extendSheetTitle => _t('تمدید مهلت تحویل', 'Extend deadline');
+  String get newDeadlineField => _t('مهلت جدید', 'New deadline');
+  String get reasonField => _t('توضیحات', 'Notes');
+  String get reasonHint =>
+      _t('دلیل تمدید (اختیاری)', 'Reason for the extension (optional)');
+  String get submitExtension => _t('ثبت تمدید', 'Save extension');
+  String get extensionError => _t(
+        'تاریخ جدید باید بعد از مهلت فعلی باشد',
+        'The new date must be after the current deadline',
+      );
+  String extensionDone(String date) => _t(
+        'تمرین با موفقیت تا $date تمدید گردید',
+        'Deadline extended to $date',
+      );
+  String get cancel => _t('انصراف', 'Cancel');
+  String get confirm => _t('تایید', 'OK');
+  String get year => _t('سال', 'Year');
+  String get month => _t('ماه', 'Month');
+  String get day => _t('روز', 'Day');
+
+  // Projects and exams
+  String phaseDeadline(String date) => _t('مهلت: $date', 'Due: $date');
+  String tasksProgress(int done, int total) => _t(
+        '${_n(done)} از ${_n(total)} وظیفه',
+        '$done of $total tasks',
+      );
+  String examSeat(String seat) => _t('صندلی $seat', 'Seat $seat');
+  String get examTopics => _t('سرفصل‌ها', 'Topics');
+  String prepPercent(int percent) =>
+      _t('آمادگی: ${_n(percent)}٪', 'Preparation: $percent%');
+  String get examHeld => _t('برگزار شد', 'Held');
+  String daysLeftLabel(int days) => _daysLeft(days);
+
+  // Timetable
+  String get timetableTitle => _t('برنامه هفتگی', 'Weekly Timetable');
+  String get addClass => _t('افزودن کلاس', 'Add class');
+  String get addClassTitle => _t('افزودن کلاس جدید', 'Add a class');
+  String get noClassesOnDay =>
+      _t('کلاسی در این روز ثبت نشده است', 'No classes on this day');
+  String get conflict => _t('تداخل', 'Conflict');
+  String nowMarker(String time) => _t('اکنون • ${_n(time)}', 'Now • $time');
+  String timeRange(String start, String end) =>
+      '${time(start)} - ${time(end)}';
+  String get courseField => _t('درس', 'Course');
+  String get dayField => _t('روز', 'Day');
+  String get startTimeField => _t('ساعت شروع', 'Start time');
+  String get endTimeField => _t('ساعت پایان', 'End time');
+  String get classroomField => _t('کلاس', 'Room');
+  String get save => _t('ذخیره', 'Save');
+  String get invalidTimeRange => _t(
+        'ساعت پایان باید بعد از ساعت شروع باشد',
+        'End time must be after start time',
+      );
+  String get missingFields =>
+      _t('درس و کلاس را مشخص کنید', 'Choose a course and enter a room');
 }

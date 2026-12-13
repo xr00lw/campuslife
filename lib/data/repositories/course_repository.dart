@@ -10,6 +10,11 @@ class CourseRepository {
 
   final AppDatabase _db;
 
+  Stream<Course?> watchById(int courseId) {
+    final query = _db.select(_db.courses)..where((c) => c.id.equals(courseId));
+    return query.watchSingleOrNull();
+  }
+
   /// Courses of the semester with sessions and activity counts.
   Stream<List<CourseSummary>> watchSummaries(int semesterId) {
     final courses = _db.courses;
