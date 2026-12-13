@@ -21,3 +21,8 @@ class SemesterRepository {
 final semesterRepositoryProvider = Provider<SemesterRepository>(
   (ref) => SemesterRepository(ref.watch(databaseProvider)),
 );
+
+/// The active semester, streamed so screens react to archiving.
+final activeSemesterProvider = StreamProvider<Semester?>(
+  (ref) => ref.watch(semesterRepositoryProvider).watchActive(),
+);
