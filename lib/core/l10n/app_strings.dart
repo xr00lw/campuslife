@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/enums/assignment_status.dart';
+import '../../domain/enums/event_category.dart';
 import '../../domain/enums/exam_type.dart';
 import '../utils/persian_digits.dart';
 
@@ -232,4 +233,87 @@ class AppStrings {
       );
   String get missingFields =>
       _t('درس و کلاس را مشخص کنید', 'Choose a course and enter a room');
+
+  // Splash
+  String get appName => _t('کمپس‌لایف', 'CampusLife');
+  String get appTagline =>
+      _t('مدیریت آفلاین زندگی دانشگاهی', 'Offline student companion');
+  String get loading => _t('در حال بارگذاری...', 'Loading...');
+
+  // Calendar
+  String get calendarTitle => _t('تقویم دانشگاهی', 'University Calendar');
+  String eventsOnDay(String date) => _t('رویدادهای $date', 'Events on $date');
+  String get noEntriesOnDay =>
+      _t('رویدادی در این روز ثبت نشده است', 'Nothing scheduled on this day');
+  String deadlineEntry(String title) => _t('مهلت $title', 'Due: $title');
+  String get previousMonth => _t('ماه قبل', 'Previous month');
+  String get nextMonth => _t('ماه بعد', 'Next month');
+
+  // Events
+  String get noEvents => _t('رویدادی ثبت نشده است', 'No events yet');
+  String get addEvent => _t('افزودن رویداد', 'Add event');
+  String get addEventTitle => _t('ثبت رویداد جدید', 'New event');
+  String get eventTitleField => _t('عنوان رویداد', 'Event title');
+  String get categoryField => _t('دسته‌بندی', 'Category');
+  String get dateField => _t('تاریخ', 'Date');
+  String get timeField => _t('ساعت', 'Time');
+  String get locationField => _t('مکان', 'Location');
+  String get organizerField => _t('برگزارکننده (اختیاری)', 'Organizer (optional)');
+  String get reminderField => _t('یادآوری', 'Reminder');
+  String get missingEventFields =>
+      _t('عنوان و مکان را وارد کنید', 'Enter a title and a location');
+  String get deleteEventTitle => _t('حذف رویداد', 'Delete event');
+  String deleteEventBody(String title) => _t(
+        'رویداد «$title» حذف شود؟',
+        'Delete "$title"?',
+      );
+  String get delete => _t('حذف', 'Delete');
+
+  String eventCategoryLabel(EventCategory category) {
+    return switch (category) {
+      EventCategory.academic => _t('دانشگاهی', 'Academic'),
+      EventCategory.workshop => _t('کارگاه', 'Workshop'),
+      EventCategory.seminar => _t('سمینار', 'Seminar'),
+      EventCategory.cultural => _t('فرهنگی', 'Cultural'),
+      EventCategory.sports => _t('ورزشی', 'Sports'),
+      EventCategory.personal => _t('شخصی', 'Personal'),
+      EventCategory.other => _t('سایر', 'Other'),
+    };
+  }
+
+  // Profile and settings
+  String get profileTitle => _t('پروفایل دانشجو', 'Student Profile');
+  String get profileSubtitle =>
+      _t('حساب کاربری و تنظیمات', 'Account and settings');
+  String studentNumber(String id) =>
+      _t('شماره دانشجویی: ${_n(id)}', 'Student ID: $id');
+  String studentLine(String major, double? gpa) =>
+      '$major • ${_t('معدل', 'GPA')} ${gpaValue(gpa)}';
+  String get appearance => _t('پوسته ظاهری', 'Appearance');
+  String get themeLight => _t('روشن', 'Light');
+  String get themeDark => _t('تاریک', 'Dark');
+  String get themeSystem => _t('سیستم', 'System');
+  String get languageAndCalendar => _t('زبان و تقویم', 'Language & calendar');
+  String get languagePersian => 'فارسی';
+  String get languageEnglish => 'English';
+  String get backupRowTitle => _t('پشتیبان‌گیری', 'Backup');
+  String get backupRowSubtitle => _t('خروجی JSON از داده‌ها', 'Export your data as JSON');
+
+  // Backup
+  String get backupTitle => _t('مدیریت داده‌ها', 'Data management');
+  String get backupSubtitle => _t('ذخیره‌سازی آفلاین', 'Offline storage');
+  String get privacyTitle => _t('حریم خصوصی محلی', 'Local privacy');
+  String get privacyBody => _t(
+        'تمام داده‌ها روی گوشی شما ذخیره می‌شوند و به هیچ سروری ارسال نمی‌شوند.',
+        'All data stays on your phone and is never sent to a server.',
+      );
+  String get storageStatus => _t('وضعیت حافظه', 'Storage');
+  String storageSummary(int courses, int assignments) => _t(
+        '${_n(courses)} درس • ${_n(assignments)} تمرین',
+        '$courses courses • $assignments assignments',
+      );
+  String get exportTitle => _t('خروجی پشتیبان', 'Backup export');
+  String get exportButton => _t('دریافت فایل JSON', 'Export JSON file');
+  String get exportFailed =>
+      _t('تهیه فایل پشتیبان ناموفق بود', 'Could not create the backup');
 }

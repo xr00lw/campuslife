@@ -6,16 +6,22 @@ import '../../features/course_details/presentation/course_details_screen.dart';
 import '../../features/courses/presentation/courses_screen.dart';
 import '../../features/events/presentation/events_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/onboarding/presentation/splash_screen.dart';
+import '../../features/profile/presentation/backup_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/timetable/presentation/timetable_screen.dart';
 import '../shell/main_shell.dart';
 import 'app_routes.dart';
 
-/// App router: five bottom-nav branches plus the events screen.
+/// App router: splash, five bottom-nav branches and the events screen.
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(navigationShell: shell),
         branches: [
@@ -64,6 +70,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.backup,
+                    builder: (context, state) => const BackupScreen(),
+                  ),
+                ],
               ),
             ],
           ),

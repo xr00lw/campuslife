@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/app_database.dart';
@@ -19,10 +18,10 @@ class SemesterRepository {
 }
 
 final semesterRepositoryProvider = Provider<SemesterRepository>(
-  (ref) => SemesterRepository(ref.watch(databaseProvider)),
+      (ref) => SemesterRepository(ref.watch(databaseProvider)),
 );
 
 /// The active semester, streamed so screens react to archiving.
 final activeSemesterProvider = StreamProvider<Semester?>(
-  (ref) => ref.watch(semesterRepositoryProvider).watchActive(),
+      (ref) => ref.watch(semesterRepositoryProvider).watchActive(),
 );

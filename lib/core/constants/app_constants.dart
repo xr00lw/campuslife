@@ -7,10 +7,14 @@ abstract final class AppConstants {
   /// Display name must equal the student id.
   static const appDisplayName = studentId;
 
+  static const appVersion = '1.0.0';
+
   static const persian = Locale('fa');
   static const english = Locale('en');
   static const supportedLocales = [persian, english];
 
   static const persianFontFamily = 'BNazanin';
   static const englishFontFamily = 'Inter';
+
+  static const logoAsset = 'assets/images/logo.png';
 }
