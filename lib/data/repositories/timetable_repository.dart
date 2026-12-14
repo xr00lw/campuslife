@@ -42,6 +42,7 @@ class TimetableRepository {
     required String startTime,
     required String endTime,
     required String classroom,
+    bool repeatWeekly = true,
   }) async {
     await _db.into(_db.timetableSessions).insert(
           TimetableSessionsCompanion.insert(
@@ -50,6 +51,7 @@ class TimetableRepository {
             startTime: startTime,
             endTime: endTime,
             classroom: classroom,
+            repeatWeekly: Value(repeatWeekly),
           ),
         );
   }

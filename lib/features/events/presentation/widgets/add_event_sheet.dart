@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -35,6 +39,8 @@ class _AddEventSheetState extends ConsumerState<AddEventSheet> {
   DateTime _date = DateUtils.dateOnly(DateTime.now());
   TimeOfDay _time = const TimeOfDay(hour: 16, minute: 0);
   bool _hasReminder = false;
+  int _reminderMinutes = 60;
+  String? _posterPath;
   bool _showError = false;
 
   @override
@@ -61,6 +67,26 @@ class _AddEventSheetState extends ConsumerState<AddEventSheet> {
     if (picked != null) setState(() => _time = picked);
   }
 
+  Future<void> _pickPoster() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 88,
+      maxWidth: 1800,
+    );
+    if (picked == null) return;
+    final directory = await getApplicationDocumentsDirectory();
+    final posterDirectory = Directory('${directory.path}/event_posters');
+    await posterDirectory.create(recursive: true);
+    final extension = picked.name.contains('.')
+        ? picked.name.substring(picked.name.lastIndexOf('.'))
+        : '.jpg';
+    final destination = File(
+      '${posterDirectory.path}/poster_${DateTime.now().microsecondsSinceEpoch}$extension',
+    );
+    await File(picked.path).copy(destination.path);
+    if (mounted) setState(() => _posterPath = destination.path);
+  }
+
   Future<void> _submit() async {
     final title = _titleController.text.trim();
     final location = _locationController.text.trim();
@@ -84,6 +110,8 @@ class _AddEventSheetState extends ConsumerState<AddEventSheet> {
           location: location,
           organizer: organizer.isEmpty ? null : organizer,
           hasReminder: _hasReminder,
+          reminderMinutes: _reminderMinutes,
+          posterPath: _posterPath,
         );
     navigator.pop();
   }
@@ -164,12 +192,40 @@ class _AddEventSheetState extends ConsumerState<AddEventSheet> {
               controller: _organizerController,
               decoration: InputDecoration(labelText: strings.organizerField),
             ),
+            OutlinedButton.icon(
+              onPressed: _pickPoster,
+              icon: const Icon(Icons.image_outlined),
+              label: Text(_posterPath == null ? 'Choose event poster' : 'Change event poster'),
+            ),
+            if (_posterPath != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.file(File(_posterPath!), height: 130,
+                    width: double.infinity, fit: BoxFit.cover),
+              ),
+            ],
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(strings.reminderField),
               value: _hasReminder,
               onChanged: (value) => setState(() => _hasReminder = value),
             ),
+            if (_hasReminder) ...[
+              const SizedBox(height: AppSpacing.xs),
+              DropdownButtonFormField<int>(
+                value: _reminderMinutes,
+                decoration: const InputDecoration(labelText: 'Remind me before'),
+                items: const [
+                  DropdownMenuItem(value: 10, child: Text('10 minutes')),
+                  DropdownMenuItem(value: 30, child: Text('30 minutes')),
+                  DropdownMenuItem(value: 60, child: Text('1 hour')),
+                  DropdownMenuItem(value: 1440, child: Text('1 day')),
+                  DropdownMenuItem(value: 10080, child: Text('1 week')),
+                ],
+                onChanged: (value) => setState(() => _reminderMinutes = value ?? 60),
+              ),
+            ],
             if (_showError)
               Text(
                 strings.missingEventFields,

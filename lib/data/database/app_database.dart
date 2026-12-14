@@ -35,6 +35,21 @@ class AppDatabase extends _$AppDatabase {
         beforeOpen: (details) async {
           // SQLite ignores foreign keys (and ON DELETE CASCADE) by default.
           await customStatement('PRAGMA foreign_keys = ON');
+          // Small extension tables keep optional metadata without changing the
+          // generated Drift schema or risking existing user data.
+          await customStatement('''
+            CREATE TABLE IF NOT EXISTS campuslife_event_metadata (
+              event_id INTEGER PRIMARY KEY,
+              reminder_minutes INTEGER NOT NULL DEFAULT 60,
+              poster_path TEXT
+            )
+          ''');
+          await customStatement('''
+            CREATE TABLE IF NOT EXISTS campuslife_phase_metadata (
+              phase_id INTEGER PRIMARY KEY,
+              description TEXT
+            )
+          ''');
         },
       );
 }

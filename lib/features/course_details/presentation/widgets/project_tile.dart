@@ -85,6 +85,8 @@ class ProjectTile extends ConsumerWidget {
                     Icon(Icons.check_circle, color: theme.colorScheme.primary),
                 ],
               ),
+              if (phase.description != null && phase.description!.isNotEmpty)
+                Text(phase.description!, style: muted),
               Text(
                 strings.phaseDeadline(
                   AppDateFormat.dayMonth(phase.phase.deadline, strings.locale),

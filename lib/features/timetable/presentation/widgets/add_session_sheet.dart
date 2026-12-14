@@ -32,6 +32,7 @@ class _AddSessionSheetState extends ConsumerState<AddSessionSheet> {
   TimeOfDay _start = const TimeOfDay(hour: 8, minute: 0);
   TimeOfDay _end = const TimeOfDay(hour: 10, minute: 0);
   String? _error;
+  bool _repeatWeekly = true;
 
   @override
   void dispose() {
@@ -70,6 +71,7 @@ class _AddSessionSheetState extends ConsumerState<AddSessionSheet> {
           startTime: _hhmm(_start),
           endTime: _hhmm(_end),
           classroom: room,
+          repeatWeekly: _repeatWeekly,
         );
     navigator.pop();
   }
@@ -145,6 +147,12 @@ class _AddSessionSheetState extends ConsumerState<AddSessionSheet> {
             TextField(
               controller: _roomController,
               decoration: InputDecoration(labelText: strings.classroomField),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Repeat every week'),
+              value: _repeatWeekly,
+              onChanged: (value) => setState(() => _repeatWeekly = value),
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.sm),

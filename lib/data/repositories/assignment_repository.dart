@@ -5,6 +5,7 @@ import '../../domain/enums/assignment_status.dart';
 import '../database/app_database.dart';
 import '../database/database_provider.dart';
 import '../models/assignment_item.dart';
+import '../notifications/local_notification_service.dart';
 
 class AssignmentRepository {
   AssignmentRepository(this._db);
@@ -56,8 +57,8 @@ class AssignmentRepository {
     String? description,
     required DateTime deadline,
     List<String> checklist = const [],
-  }) {
-    return _db.transaction(() async {
+  }) async {
+    final assignmentId = await _db.transaction(() async {
       final assignmentId = await _db.into(_db.assignments).insert(
             AssignmentsCompanion.insert(
               courseId: courseId,
@@ -75,10 +76,13 @@ class AssignmentRepository {
               ),
             );
       }
+      return assignmentId;
     });
+    await _scheduleAssignment(assignmentId, title, deadline, false);
   }
 
   Future<void> deleteAssignment(int assignmentId) async {
+    await LocalNotificationService.instance.cancel(100000 + assignmentId);
     await (_db.delete(_db.assignments)..where((a) => a.id.equals(assignmentId)))
         .go();
   }
@@ -88,10 +92,19 @@ class AssignmentRepository {
         .write(ChecklistItemsCompanion(isDone: Value(isDone)));
   }
 
-  Future<void> setCompleted(int assignmentId, bool isCompleted) {
-    return (_db.update(_db.assignments)
+  Future<void> setCompleted(int assignmentId, bool isCompleted) async {
+    await (_db.update(_db.assignments)
           ..where((t) => t.id.equals(assignmentId)))
         .write(AssignmentsCompanion(isCompleted: Value(isCompleted)));
+    if (isCompleted) {
+      await LocalNotificationService.instance.cancel(100000 + assignmentId);
+    } else {
+      final item = await (_db.select(_db.assignments)
+            ..where((a) => a.id.equals(assignmentId)))
+          .getSingle();
+      await _scheduleAssignment(assignmentId, item.title,
+          item.extendedDeadline ?? item.originalDeadline, false);
+    }
   }
 
   /// Records an extension. The original deadline is kept untouched.
@@ -99,14 +112,32 @@ class AssignmentRepository {
     required int assignmentId,
     required DateTime newDeadline,
     String? reason,
-  }) {
-    return (_db.update(_db.assignments)
+  }) async {
+    await (_db.update(_db.assignments)
           ..where((t) => t.id.equals(assignmentId)))
         .write(
       AssignmentsCompanion(
         extendedDeadline: Value(newDeadline),
         extensionReason: Value(reason),
       ),
+    );
+    final item = await (_db.select(_db.assignments)
+          ..where((a) => a.id.equals(assignmentId)))
+        .getSingle();
+    await _scheduleAssignment(assignmentId, item.title, newDeadline, item.isCompleted);
+  }
+
+  Future<void> _scheduleAssignment(
+      int id, String title, DateTime deadline, bool completed) async {
+    if (completed) {
+      await LocalNotificationService.instance.cancel(100000 + id);
+      return;
+    }
+    await LocalNotificationService.instance.scheduleAt(
+      id: 100000 + id,
+      title: 'Assignment deadline: $title',
+      body: 'Your assignment deadline is approaching.',
+      reminderAt: deadline.subtract(const Duration(days: 1)),
     );
   }
 }

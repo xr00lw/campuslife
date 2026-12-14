@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,6 +26,8 @@ class EventTile extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
 
+    final metadataFuture = ref.read(eventRepositoryProvider).metadata(event.id);
+
     final when = '${AppDateFormat.full(event.eventDate, strings.locale)} • '
         '${strings.time(formatHhmm(event.eventDate.hour, event.eventDate.minute))}';
 
@@ -31,7 +35,20 @@ class EventTile extends ConsumerWidget {
       opacity: isPast ? 0.6 : 1,
       child: Card(
         child: ListTile(
-          leading: Icon(_iconFor(category), color: theme.colorScheme.primary),
+          leading: FutureBuilder<Map<String, Object?>?>(
+            future: metadataFuture,
+            builder: (context, snapshot) {
+              final path = snapshot.data?['posterPath'] as String?;
+              if (path != null && File(path).existsSync()) {
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.file(File(path), width: 52, height: 52,
+                      fit: BoxFit.cover),
+                );
+              }
+              return Icon(_iconFor(category), color: theme.colorScheme.primary);
+            },
+          ),
           title: Text(event.title, style: theme.textTheme.titleMedium),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

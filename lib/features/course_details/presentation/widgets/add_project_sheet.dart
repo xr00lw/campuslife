@@ -28,11 +28,13 @@ class _PhaseForm {
 
   final title = TextEditingController();
   final tasks = TextEditingController();
+  final description = TextEditingController();
   DateTime deadline;
 
   void dispose() {
     title.dispose();
     tasks.dispose();
+    description.dispose();
   }
 }
 
@@ -90,6 +92,9 @@ class _AddProjectSheetState extends ConsumerState<AddProjectSheet> {
             23,
             59,
           ),
+          description: _phases[i].description.text.trim().isEmpty
+              ? null
+              : _phases[i].description.text.trim(),
           tasks: [
             for (final line in _phases[i].tasks.text.split('\n'))
               if (line.trim().isNotEmpty) line.trim(),
@@ -164,6 +169,13 @@ class _AddProjectSheetState extends ConsumerState<AddProjectSheet> {
                     ),
                     icon: Icons.calendar_today_outlined,
                     onTap: () => _pickDeadline(_phases[i]),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _phases[i].description,
+                    minLines: 1,
+                    maxLines: 3,
+                    decoration: const InputDecoration(labelText: 'Phase description (optional)'),
                   ),
                   const SizedBox(height: 8),
                   TextField(

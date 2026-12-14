@@ -58,6 +58,23 @@ class BackupExporter {
         _groupBy(await _db.select(_db.projectTasks).get(), (t) => t.phaseId);
     final exams = _groupBy(await _db.select(_db.exams).get(), (e) => e.courseId);
     final events = await _db.select(_db.events).get();
+    final eventMetadataRows = await _db.customSelect(
+      'SELECT event_id, reminder_minutes, poster_path FROM campuslife_event_metadata',
+    ).get();
+    final eventMetadata = {
+      for (final row in eventMetadataRows)
+        row.read<int>('event_id'): {
+          'reminderMinutes': row.read<int>('reminder_minutes'),
+          'posterPath': row.readNullable<String>('poster_path'),
+        },
+    };
+    final phaseMetadataRows = await _db.customSelect(
+      'SELECT phase_id, description FROM campuslife_phase_metadata',
+    ).get();
+    final phaseMetadata = {
+      for (final row in phaseMetadataRows)
+        row.read<int>('phase_id'): row.readNullable<String>('description'),
+    };
 
     Map<String, Object?> courseJson(Course course) => {
           'id': course.id,
@@ -102,6 +119,7 @@ class BackupExporter {
                     {
                       'phaseNumber': phase.phaseNumber,
                       'title': phase.title,
+                      'description': phaseMetadata[phase.id],
                       'deadline': _ms(phase.deadline),
                       'isCompleted': phase.isCompleted,
                       'tasks': [
@@ -154,6 +172,8 @@ class BackupExporter {
             'location': event.location,
             'hasReminder': event.hasReminder,
             'organizer': event.organizer,
+            'reminderMinutes': eventMetadata[event.id]?['reminderMinutes'] ?? 60,
+            'posterPath': eventMetadata[event.id]?['posterPath'],
           },
       ],
     };

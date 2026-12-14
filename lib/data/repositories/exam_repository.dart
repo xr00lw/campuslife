@@ -5,6 +5,7 @@ import '../../domain/enums/exam_type.dart';
 import '../database/app_database.dart';
 import '../database/database_provider.dart';
 import '../models/exam_item.dart';
+import '../notifications/local_notification_service.dart';
 
 class ExamRepository {
   ExamRepository(this._db);
@@ -50,7 +51,7 @@ class ExamRepository {
     String? seatNumber,
     String? topics,
   }) async {
-    await _db.into(_db.exams).insert(
+    final id = await _db.into(_db.exams).insert(
           ExamsCompanion.insert(
             courseId: courseId,
             examType: type.value,
@@ -60,9 +61,16 @@ class ExamRepository {
             topics: Value(topics),
           ),
         );
+    await LocalNotificationService.instance.scheduleAt(
+      id: 200000 + id,
+      title: 'Upcoming exam',
+      body: type.value,
+      reminderAt: date.subtract(const Duration(days: 1)),
+    );
   }
 
   Future<void> deleteExam(int examId) async {
+    await LocalNotificationService.instance.cancel(200000 + examId);
     await (_db.delete(_db.exams)..where((e) => e.id.equals(examId))).go();
   }
 

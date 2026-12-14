@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/enums/event_category.dart';
 import '../database/app_database.dart';
 import '../database/database_provider.dart';
+import '../notifications/reminder_sync.dart';
 
 /// Restores a JSON backup produced by `BackupExporter`.
 ///
@@ -32,9 +33,12 @@ class BackupImporter {
         await _insertEvent(_asMap(event));
       }
     });
+    await ReminderSync(_db).sync();
   }
 
   Future<void> _clearAll() async {
+    await _db.customStatement('DELETE FROM campuslife_event_metadata');
+    await _db.customStatement('DELETE FROM campuslife_phase_metadata');
     await _db.delete(_db.projectTasks).go();
     await _db.delete(_db.projectPhases).go();
     await _db.delete(_db.projects).go();
@@ -157,6 +161,13 @@ class BackupImporter {
               isCompleted: Value(phase['isCompleted'] as bool? ?? false),
             ),
           );
+      final phaseDescription = phase['description'] as String?;
+      if (phaseDescription != null && phaseDescription.trim().isNotEmpty) {
+        await _db.customStatement(
+          'INSERT OR REPLACE INTO campuslife_phase_metadata(phase_id, description) VALUES (?, ?)',
+          [phaseId, phaseDescription.trim()],
+        );
+      }
       for (final rawTask in _asList(phase['tasks'])) {
         final task = _asMap(rawTask);
         await _db.into(_db.projectTasks).insert(
@@ -171,7 +182,7 @@ class BackupImporter {
   }
 
   Future<void> _insertEvent(Map<String, dynamic> json) async {
-    await _db.into(_db.events).insert(
+    final eventId = await _db.into(_db.events).insert(
           EventsCompanion.insert(
             title: json['title'] as String,
             category: EventCategory.fromName(json['category'] as String).name,
@@ -181,6 +192,10 @@ class BackupImporter {
             organizer: Value(json['organizer'] as String?),
           ),
         );
+    await _db.customStatement(
+      'INSERT OR REPLACE INTO campuslife_event_metadata(event_id, reminder_minutes, poster_path) VALUES (?, ?, ?)',
+      [eventId, json['reminderMinutes'] as int? ?? 60, json['posterPath']],
+    );
   }
 
   static Map<String, dynamic> _asMap(Object? value) {

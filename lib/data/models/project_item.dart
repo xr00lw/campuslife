@@ -2,10 +2,11 @@ import '../database/app_database.dart';
 
 /// A project phase with its tasks.
 class PhaseItem {
-  const PhaseItem({required this.phase, required this.tasks});
+  const PhaseItem({required this.phase, required this.tasks, this.description});
 
   final ProjectPhase phase;
   final List<ProjectTask> tasks;
+  final String? description;
 }
 
 /// A multi-phase project.
