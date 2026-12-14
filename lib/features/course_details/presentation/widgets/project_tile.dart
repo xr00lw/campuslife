@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../data/models/project_item.dart';
 import '../../../../data/repositories/project_repository.dart';
+import '../../../../shared/widgets/confirm_dialog.dart';
 
 /// Project card: overall progress plus each phase and its task checklist.
 class ProjectTile extends ConsumerWidget {
@@ -28,7 +29,32 @@ class ProjectTile extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(item.project.title, style: theme.textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item.project.title,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: strings.delete,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    final confirmed = await showConfirmDialog(
+                      context,
+                      title: strings.delete,
+                      body: strings.deleteConfirmBody(item.project.title),
+                      confirmLabel: strings.delete,
+                      destructive: true,
+                    );
+                    if (confirmed) {
+                      await repository.deleteProject(item.project.id);
+                    }
+                  },
+                ),
+              ],
+            ),
             if (item.project.description != null)
               Text(item.project.description!, style: muted),
             const SizedBox(height: AppSpacing.sm),

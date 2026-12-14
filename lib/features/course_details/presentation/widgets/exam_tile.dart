@@ -9,6 +9,7 @@ import '../../../../core/utils/time_utils.dart';
 import '../../../../data/models/exam_item.dart';
 import '../../../../data/repositories/exam_repository.dart';
 import '../../../../domain/enums/assignment_status.dart';
+import '../../../../shared/widgets/confirm_dialog.dart';
 
 /// Exam card with countdown box, details and a study-progress slider.
 class ExamTile extends ConsumerStatefulWidget {
@@ -68,9 +69,21 @@ class _ExamTileState extends ConsumerState<ExamTile> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        strings.examTypeLabel(widget.item.type),
-                        style: theme.textTheme.titleMedium,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              strings.examTypeLabel(widget.item.type),
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: strings.delete,
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => _delete(strings),
+                          ),
+                        ],
                       ),
                       Text(dateLine, style: muted),
                       Text(placeLine, style: muted),
@@ -105,6 +118,22 @@ class _ExamTileState extends ConsumerState<ExamTile> {
         ),
       ),
     );
+  }
+}
+
+
+extension on _ExamTileState {
+  Future<void> _delete(AppStrings strings) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: strings.delete,
+      body: strings.deleteConfirmBody(widget.item.course.title),
+      confirmLabel: strings.delete,
+      destructive: true,
+    );
+    if (confirmed) {
+      await ref.read(examRepositoryProvider).deleteExam(widget.item.exam.id);
+    }
   }
 }
 

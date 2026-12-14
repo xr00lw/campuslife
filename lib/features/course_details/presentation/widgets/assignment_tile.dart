@@ -7,6 +7,7 @@ import '../../../../core/theme/status_colors.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../data/models/assignment_item.dart';
 import '../../../../data/repositories/assignment_repository.dart';
+import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import 'extend_deadline_sheet.dart';
 
@@ -52,6 +53,22 @@ class AssignmentTile extends ConsumerWidget {
                 StatusBadge(
                   status: item.status,
                   label: strings.statusLabel(item.status),
+                ),
+                IconButton(
+                  tooltip: strings.delete,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    final confirmed = await showConfirmDialog(
+                      context,
+                      title: strings.delete,
+                      body: strings.deleteConfirmBody(assignment.title),
+                      confirmLabel: strings.delete,
+                      destructive: true,
+                    );
+                    if (confirmed) {
+                      await repository.deleteAssignment(assignment.id);
+                    }
+                  },
                 ),
               ],
             ),

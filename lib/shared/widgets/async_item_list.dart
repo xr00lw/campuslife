@@ -12,12 +12,16 @@ class AsyncItemList<T> extends StatelessWidget {
     required this.emptyIcon,
     required this.emptyMessage,
     required this.itemBuilder,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
   });
 
   final AsyncValue<List<T>> value;
   final IconData emptyIcon;
   final String emptyMessage;
   final Widget Function(BuildContext context, T item) itemBuilder;
+
+  /// List padding; use extra bottom space when a floating button overlaps.
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,7 @@ class AsyncItemList<T> extends StatelessWidget {
           return EmptyState(icon: emptyIcon, message: emptyMessage);
         }
         return ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: padding,
           itemCount: items.length,
           separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) => itemBuilder(context, items[index]),

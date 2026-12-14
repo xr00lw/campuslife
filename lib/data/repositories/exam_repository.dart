@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/enums/exam_type.dart';
 import '../database/app_database.dart';
 import '../database/database_provider.dart';
 import '../models/exam_item.dart';
@@ -39,6 +40,30 @@ class ExamRepository {
               ),
           ],
         );
+  }
+
+  Future<void> addExam({
+    required int courseId,
+    required ExamType type,
+    required DateTime date,
+    required String classroom,
+    String? seatNumber,
+    String? topics,
+  }) async {
+    await _db.into(_db.exams).insert(
+          ExamsCompanion.insert(
+            courseId: courseId,
+            examType: type.value,
+            examDate: date,
+            classroom: classroom,
+            seatNumber: Value(seatNumber),
+            topics: Value(topics),
+          ),
+        );
+  }
+
+  Future<void> deleteExam(int examId) async {
+    await (_db.delete(_db.exams)..where((e) => e.id.equals(examId))).go();
   }
 
   /// Saves the 0-100 study progress slider value.

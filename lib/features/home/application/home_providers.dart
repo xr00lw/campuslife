@@ -8,6 +8,7 @@ import '../../../data/repositories/assignment_repository.dart';
 import '../../../data/repositories/exam_repository.dart';
 import '../../../data/repositories/semester_repository.dart';
 import '../../../data/repositories/timetable_repository.dart';
+import '../../courses/application/courses_providers.dart';
 
 /// Numbers shown in the three stat cards on the home screen.
 class HomeStats {
@@ -65,9 +66,10 @@ final nextExamProvider = StreamProvider<ExamItem?>((ref) {
 final homeStatsProvider = Provider<HomeStats>((ref) {
   final semester = ref.watch(activeSemesterProvider).valueOrNull;
   final pending = ref.watch(pendingAssignmentsProvider).valueOrNull;
+  final courses = ref.watch(courseSummariesProvider).valueOrNull ?? const [];
   return HomeStats(
     pendingTasks: pending?.length ?? 0,
-    activeCredits: semester?.totalCredits ?? 0,
+    activeCredits: courses.fold(0, (sum, c) => sum + c.course.credits),
     gpa: semester?.gpa,
   );
 });

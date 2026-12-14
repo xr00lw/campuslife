@@ -5,6 +5,7 @@ import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../application/courses_providers.dart';
+import 'widgets/add_course_sheet.dart';
 import 'widgets/course_card.dart';
 import 'widgets/course_filter_chips.dart';
 
@@ -20,6 +21,11 @@ class CoursesScreen extends ConsumerWidget {
     final credits = all.fold<int>(0, (sum, s) => sum + s.course.credits);
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => AddCourseSheet.show(context),
+        icon: const Icon(Icons.add),
+        label: Text(strings.addCourse),
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,7 +94,12 @@ class _CourseList extends ConsumerWidget {
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            96,
+          ),
           itemCount: items.length,
           separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) => CourseCard(summary: items[index]),

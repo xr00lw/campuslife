@@ -52,3 +52,41 @@ final themeModeProvider =
 
 final localeProvider =
     NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+
+/// Whether the first-run onboarding was completed (or skipped).
+class OnboardingDone extends Notifier<bool> {
+  static const _key = 'onboarding_done';
+
+  @override
+  bool build() => ref.read(sharedPreferencesProvider).getBool(_key) ?? false;
+
+  void complete() {
+    state = true;
+    ref.read(sharedPreferencesProvider).setBool(_key, true);
+  }
+}
+
+final onboardingDoneProvider =
+    NotifierProvider<OnboardingDone, bool>(OnboardingDone.new);
+
+/// When the last backup file was created (shown in notifications).
+class LastBackup extends Notifier<DateTime?> {
+  static const _key = 'last_backup_ms';
+
+  @override
+  DateTime? build() {
+    final millis = ref.read(sharedPreferencesProvider).getInt(_key);
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  void markNow() {
+    final now = DateTime.now();
+    state = now;
+    ref
+        .read(sharedPreferencesProvider)
+        .setInt(_key, now.millisecondsSinceEpoch);
+  }
+}
+
+final lastBackupProvider =
+    NotifierProvider<LastBackup, DateTime?>(LastBackup.new);

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers/profile_providers.dart';
+import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/utils/app_date_format.dart';
 
@@ -34,7 +36,19 @@ class HomeHeader extends ConsumerWidget {
             ],
           ),
         ),
-        Icon(Icons.notifications_none, color: theme.colorScheme.primary),
+        IconButton(
+          tooltip: strings.search,
+          onPressed: () => context.push(AppRoutes.search),
+          icon: Icon(Icons.search, color: theme.colorScheme.primary),
+        ),
+        IconButton(
+          tooltip: strings.notificationsTitle,
+          onPressed: () => context.push(AppRoutes.notifications),
+          icon: Icon(
+            Icons.notifications_none,
+            color: theme.colorScheme.primary,
+          ),
+        ),
       ],
     );
   }

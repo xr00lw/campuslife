@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../data/database/app_database.dart';
+import '../../../data/repositories/course_repository.dart';
+import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../application/course_details_providers.dart';
 import 'tabs/assignments_tab.dart';
@@ -38,13 +41,13 @@ class CourseDetailsScreen extends ConsumerWidget {
   }
 }
 
-class _CourseDetailsView extends StatelessWidget {
+class _CourseDetailsView extends ConsumerWidget {
   const _CourseDetailsView({required this.course});
 
   final Course course;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final strings = AppStrings.of(context);
 
@@ -64,6 +67,24 @@ class _CourseDetailsView extends StatelessWidget {
               ),
             ],
           ),
+          actions: [
+            IconButton(
+              tooltip: strings.delete,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                final confirmed = await showConfirmDialog(
+                  context,
+                  title: strings.delete,
+                  body: strings.deleteConfirmBody(course.title),
+                  confirmLabel: strings.delete,
+                  destructive: true,
+                );
+                if (!confirmed) return;
+                await ref.read(courseRepositoryProvider).deleteCourse(course.id);
+                if (context.mounted) context.pop();
+              },
+            ),
+          ],
           bottom: TabBar(
             tabs: [
               Tab(text: strings.tabOverview),

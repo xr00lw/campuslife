@@ -15,6 +15,33 @@ class CourseRepository {
     return query.watchSingleOrNull();
   }
 
+  Future<void> addCourse({
+    required int semesterId,
+    required String title,
+    required String code,
+    required String instructor,
+    required int credits,
+    required String colorHex,
+    String? defaultRoom,
+  }) async {
+    await _db.into(_db.courses).insert(
+          CoursesCompanion.insert(
+            semesterId: semesterId,
+            title: title,
+            code: code,
+            instructor: instructor,
+            credits: Value(credits),
+            colorHex: colorHex,
+            defaultRoom: Value(defaultRoom),
+          ),
+        );
+  }
+
+  /// Deletes a course; its sessions, assignments, projects and exams cascade.
+  Future<void> deleteCourse(int courseId) async {
+    await (_db.delete(_db.courses)..where((c) => c.id.equals(courseId))).go();
+  }
+
   /// Courses of the semester with sessions and activity counts.
   Stream<List<CourseSummary>> watchSummaries(int semesterId) {
     final courses = _db.courses;

@@ -1,32 +1,48 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/providers/security_providers.dart';
+import '../../../app/providers/settings_providers.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 
-/// Logo splash shown briefly at launch, then continues to Home.
-class SplashScreen extends StatefulWidget {
+/// Logo splash shown at launch. Continues to onboarding on first run, the
+/// PIN screen when a PIN is set, or Home.
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   static const _duration = Duration(milliseconds: 1400);
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(SplashScreen._duration, () {
-      if (mounted) context.go(AppRoutes.home);
-    });
+    _timer = Timer(SplashScreen._duration, _continue);
+  }
+
+  void _continue() {
+    if (!mounted) return;
+    final onboardingDone = ref.read(onboardingDoneProvider);
+    final pinEnabled = ref.read(securityProvider).pinEnabled;
+
+    if (!onboardingDone) {
+      context.go(AppRoutes.onboarding);
+    } else if (pinEnabled) {
+      context.go(AppRoutes.lock);
+    } else {
+      context.go(AppRoutes.home);
+    }
   }
 
   @override

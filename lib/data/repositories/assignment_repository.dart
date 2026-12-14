@@ -49,6 +49,40 @@ class AssignmentRepository {
     });
   }
 
+  /// Creates an assignment with its checklist questions, in order.
+  Future<void> addAssignment({
+    required int courseId,
+    required String title,
+    String? description,
+    required DateTime deadline,
+    List<String> checklist = const [],
+  }) {
+    return _db.transaction(() async {
+      final assignmentId = await _db.into(_db.assignments).insert(
+            AssignmentsCompanion.insert(
+              courseId: courseId,
+              title: title,
+              description: Value(description),
+              originalDeadline: deadline,
+            ),
+          );
+      for (var i = 0; i < checklist.length; i++) {
+        await _db.into(_db.checklistItems).insert(
+              ChecklistItemsCompanion.insert(
+                assignmentId: assignmentId,
+                title: checklist[i],
+                sortOrder: Value(i),
+              ),
+            );
+      }
+    });
+  }
+
+  Future<void> deleteAssignment(int assignmentId) async {
+    await (_db.delete(_db.assignments)..where((a) => a.id.equals(assignmentId)))
+        .go();
+  }
+
   Future<void> setChecklistItemDone(int itemId, bool isDone) {
     return (_db.update(_db.checklistItems)..where((t) => t.id.equals(itemId)))
         .write(ChecklistItemsCompanion(isDone: Value(isDone)));

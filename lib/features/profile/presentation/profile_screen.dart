@@ -7,6 +7,8 @@ import '../../../app/router/app_routes.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../data/repositories/semester_repository.dart';
+import 'widgets/security_card.dart';
 import 'widgets/settings_card.dart';
 import 'widgets/student_card.dart';
 
@@ -20,6 +22,7 @@ class ProfileScreen extends ConsumerWidget {
     final strings = AppStrings.of(context);
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
+    final semester = ref.watch(activeSemesterProvider).valueOrNull;
 
     return Scaffold(
       body: SafeArea(
@@ -63,6 +66,22 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  Icons.menu_book_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                title: Text(
+                  strings.semestersTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
+                subtitle: Text(semester?.title ?? strings.noActiveSemester),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go(AppRoutes.semestersPath),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             SettingsCard(
               title: strings.languageAndCalendar,
               child: SegmentedButton<Locale>(
@@ -98,6 +117,10 @@ class ProfileScreen extends ConsumerWidget {
                 onTap: () => context.go(AppRoutes.backupPath),
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            Text(strings.security, style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            const SecurityCard(),
           ],
         ),
       ),

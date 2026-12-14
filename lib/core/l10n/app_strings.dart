@@ -316,4 +316,181 @@ class AppStrings {
   String get exportButton => _t('دریافت فایل JSON', 'Export JSON file');
   String get exportFailed =>
       _t('تهیه فایل پشتیبان ناموفق بود', 'Could not create the backup');
+
+  // Onboarding
+  String get onboardingDescription => _t(
+        'کلاس‌ها، تکالیف، پروژه‌ها و امتحانات خود را بدون نیاز به اینترنت مدیریت کنید.',
+        'Manage your classes, assignments, projects and exams without internet.',
+      );
+  String get getStarted => _t('شروع', 'Get started');
+  String get skipSetup => _t('ورود بدون تنظیمات', 'Continue without setup');
+  String get setupTitle => _t('زبان و پوسته', 'Language & theme');
+  String get setupSubtitle =>
+      _t('زبان و ظاهر برنامه را انتخاب کنید.', 'Choose the app language and look.');
+  String get startUsing => _t('شروع استفاده', 'Start using the app');
+
+  // Lock and security
+  String get lockTitle => _t('ورود به کمپس‌لایف', 'Sign in to CampusLife');
+  String get lockSubtitle =>
+      _t('پین ۴ رقمی را وارد کنید', 'Enter your 4-digit PIN');
+  String get wrongPin => _t('پین اشتباه است', 'Incorrect PIN');
+  String get fingerprintLogin =>
+      _t('ورود با اثر انگشت', 'Sign in with fingerprint');
+  String get biometricReason => _t(
+        'برای ورود به کمپس‌لایف هویت خود را تایید کنید',
+        'Verify your identity to open CampusLife',
+      );
+  String get security => _t('امنیت و ورود', 'Security & sign-in');
+  String get pinLogin => _t('ورود با پین', 'PIN sign-in');
+  String get on => _t('فعال', 'On');
+  String get off => _t('غیرفعال', 'Off');
+  String get setPinTitle => _t('تنظیم پین', 'Set a PIN');
+  String get enterNewPin => _t('پین جدید را وارد کنید', 'Enter a new PIN');
+  String get confirmPin => _t('پین را دوباره وارد کنید', 'Re-enter the PIN');
+  String get pinMismatch => _t('پین‌ها یکسان نیستند', 'PINs do not match');
+  String get disablePinTitle => _t('غیرفعال‌سازی پین', 'Turn off PIN');
+  String get disablePinBody =>
+      _t('برای ادامه پین فعلی را وارد کنید', 'Enter your current PIN to continue');
+  String get biometricUnavailable => _t(
+        'اثر انگشت در این دستگاه در دسترس نیست',
+        "Fingerprint isn't available on this device",
+      );
+  String get biometricNeedsPin =>
+      _t('ابتدا ورود با پین را فعال کنید', 'Turn on PIN sign-in first');
+
+  // Notifications
+  String get notificationsTitle =>
+      _t('یادآورها و اعلان‌ها', 'Reminders & notifications');
+  String get notificationsSubtitle =>
+      _t('اعلان‌های محلی', 'Local notifications');
+  String get noNotifications =>
+      _t('اعلان جدیدی وجود ندارد', 'No notifications right now');
+  String get classSoon => _t('کلاس به‌زودی شروع می‌شود', 'Class starting soon');
+  String get deadlineReminder =>
+      _t('مهلت تحویل نزدیک است', 'Deadline approaching');
+  String get examReminder => _t('یادآور آزمون', 'Exam reminder');
+  String get eventReminder => _t('یادآور رویداد', 'Event reminder');
+  String get backupDone => _t('پشتیبان‌گیری موفق', 'Backup successful');
+  String get backupDoneBody =>
+      _t('فایل پشتیبان در دستگاه ذخیره شد', 'Backup file saved on the device');
+
+  /// Relative time: "in 15 min", "tomorrow", "yesterday"...
+  String whenLabel(DateTime time) {
+    final now = DateTime.now();
+    if (time.isBefore(now)) {
+      final days = DateUtils.dateOnly(now).difference(DateUtils.dateOnly(time)).inDays;
+      if (days == 0) return _t('امروز', 'Today');
+      if (days == 1) return _t('دیروز', 'Yesterday');
+      return _t('${_n(days)} روز پیش', '$days days ago');
+    }
+    final minutes = time.difference(now).inMinutes;
+    if (minutes < 60) {
+      return _t('${_n(minutes)} دقیقه دیگر', 'in $minutes min');
+    }
+    final days = DateUtils.dateOnly(time).difference(DateUtils.dateOnly(now)).inDays;
+    return _daysLeft(days);
+  }
+
+  // Search
+  String get searchTitle => _t('جستجوی سراسری', 'Global search');
+  String get searchSubtitle =>
+      _t('دروس، تمارین و آزمون‌ها', 'Courses, assignments and exams');
+  String get searchHint => _t('جستجو...', 'Search...');
+  String get searchPrompt =>
+      _t('عبارتی برای جستجو وارد کنید', 'Type something to search');
+  String get search => _t('جستجو', 'Search');
+  String get tagAssignment => _t('تمرین', 'Assignment');
+  String get tagCourse => _t('درس', 'Course');
+  String get tagProject => _t('پروژه', 'Project');
+  String get tagExam => _t('آزمون', 'Exam');
+  String get tagEvent => _t('رویداد', 'Event');
+
+  // Semesters
+  String get semestersTitle => _t('مدیریت نیم‌سال‌ها', 'Semesters');
+  String get semestersSubtitle => _t('آرشیو و ترم جدید', 'Archive and new term');
+  String get currentTerm => _t('ترم جاری', 'Current');
+  String get endSemester => _t('اتمام نیم‌سال', 'End semester');
+  String get previousTerms => _t('ترم‌های پیشین', 'Previous terms');
+  String get noPreviousTerms =>
+      _t('ترم پیشینی وجود ندارد', 'No previous terms yet');
+  String get createSemester => _t('ایجاد نیم‌سال جدید', 'Create new semester');
+  String get noActiveSemester =>
+      _t('نیم‌سال فعالی وجود ندارد', 'There is no active semester');
+  String get archiveTitle =>
+      _t('اتمام نیم‌سال جاری؟', 'End the current semester?');
+  String get archiveBody => _t(
+        'دروس و نمرات این ترم در حافظه دستگاه آرشیو شده و ترم جدید آغاز می‌شود.',
+        "This term's courses and grades are archived on the device and a new term starts.",
+      );
+  String get archiveConfirm => _t('آرشیو و شروع', 'Archive & start');
+  String semesterStats(double? gpa, int credits) => _t(
+        'معدل ${gpaValue(gpa)} • ${_n(credits)} واحد',
+        'GPA ${gpaValue(gpa)} • $credits credits',
+      );
+  String get semesterTitleField => _t('عنوان نیم‌سال', 'Semester title');
+  String get startDateField => _t('تاریخ شروع', 'Start date');
+  String get endDateField => _t('تاریخ پایان', 'End date');
+  String get semesterTitleRequired =>
+      _t('عنوان نیم‌سال را وارد کنید', 'Enter a semester title');
+  String get semesterDatesError => _t(
+        'تاریخ پایان باید بعد از تاریخ شروع باشد',
+        'The end date must be after the start date',
+      );
+
+  // Add forms
+  String get addCourse => _t('افزودن درس جدید', 'Add a new course');
+  String get courseNameField => _t('نام درس', 'Course name');
+  String get courseCodeField => _t('کد درس', 'Course code');
+  String get instructorField => _t('نام استاد', 'Instructor');
+  String get courseColorField => _t('رنگ درس', 'Course color');
+  String get roomOptionalField =>
+      _t('کلاس پیش‌فرض (اختیاری)', 'Default room (optional)');
+  String get missingCourseFields => _t(
+        'نام درس، کد و استاد را وارد کنید',
+        'Enter the course name, code and instructor',
+      );
+  String get addAssignment => _t('افزودن تمرین جدید', 'Add a new assignment');
+  String get assignmentTitleField => _t('عنوان تمرین', 'Assignment title');
+  String get descriptionOptionalField =>
+      _t('توضیحات (اختیاری)', 'Description (optional)');
+  String get deadlineField => _t('مهلت تحویل', 'Deadline');
+  String get questionsField => _t('سوالات', 'Questions');
+  String get addQuestion => _t('افزودن سوال', 'Add a question');
+  String questionHint(int number) =>
+      _t('سوال ${_n(number)}', 'Question $number');
+  String get titleRequired => _t('عنوان را وارد کنید', 'Enter a title');
+  String get addProject => _t('افزودن پروژه جدید', 'Add a new project');
+  String get projectTitleField => _t('عنوان پروژه', 'Project title');
+  String get phasesField => _t('فازها', 'Phases');
+  String get addPhase => _t('افزودن فاز', 'Add a phase');
+  String phaseHint(int number) => _t('عنوان فاز ${_n(number)}', 'Phase $number title');
+  String get phaseTasksField =>
+      _t('وظایف (هر خط یک وظیفه)', 'Tasks (one per line)');
+  String get phaseDeadlineField => _t('مهلت فاز', 'Phase deadline');
+  String get addExam => _t('افزودن آزمون جدید', 'Add a new exam');
+  String get examTypeField => _t('نوع آزمون', 'Exam type');
+  String get seatOptionalField =>
+      _t('شماره صندلی (اختیاری)', 'Seat number (optional)');
+  String get topicsOptionalField => _t('سرفصل‌ها (اختیاری)', 'Topics (optional)');
+  String get examRoomRequired =>
+      _t('محل برگزاری را وارد کنید', 'Enter the exam location');
+  String deleteConfirmBody(String name) =>
+      _t('«$name» حذف شود؟', 'Delete "$name"?');
+
+  // Restore
+  String get restoreTitle => _t('بازیابی اطلاعات', 'Restore data');
+  String get restoreButton => _t('انتخاب فایل JSON', 'Choose JSON file');
+  String get restoreConfirmTitle => _t('بازیابی اطلاعات؟', 'Restore data?');
+  String get restoreConfirmBody => _t(
+        'تمام اطلاعات فعلی با محتوای فایل جایگزین می‌شود.',
+        "All current data will be replaced by the file's contents.",
+      );
+  String get restoreConfirm => _t('بازیابی', 'Restore');
+  String get restoreDone =>
+      _t('اطلاعات با موفقیت بازیابی شد', 'Data restored successfully');
+  String get restoreFailed =>
+      _t('فایل پشتیبان معتبر نیست', 'This is not a valid backup file');
+
+  // Profile
+  String get editNameTitle => _t('نام دانشجو', 'Student name');
 }

@@ -22,7 +22,10 @@ class StudentCard extends ConsumerWidget {
     );
 
     return Card(
-      child: Padding(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        onTap: () => _editName(context, ref, profile.fullName(persian: strings.isPersian)),
+        child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
@@ -58,9 +61,42 @@ class StudentCard extends ConsumerWidget {
                 ],
               ),
             ),
+            Icon(Icons.edit_outlined, color: theme.colorScheme.onSurfaceVariant),
           ],
         ),
       ),
+      ),
     );
+  }
+
+  Future<void> _editName(
+    BuildContext context,
+    WidgetRef ref,
+    String currentName,
+  ) async {
+    final strings = AppStrings.of(context);
+    final controller = TextEditingController(text: currentName);
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.editNameTitle),
+        content: TextField(controller: controller, autofocus: true),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(strings.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(strings.save),
+          ),
+        ],
+      ),
+    );
+    if (saved ?? false) {
+      ref.read(studentProfileProvider.notifier).setName(controller.text);
+    }
+    controller.dispose();
   }
 }
